@@ -2,9 +2,9 @@ const CACHE_NAME = 'portugues-curso-v1';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png'
+  '/profesor-de-ingles/manifest.json',
+  '/profesor-de-ingles/icon-192.png',
+  '/profesor-de-ingles/icon-512.png'
 ];
 
 // Instalar: cachear el app shell

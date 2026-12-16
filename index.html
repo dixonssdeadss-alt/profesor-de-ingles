@@ -730,7 +730,7 @@ document.getElementById('btnInstall').onclick = ()=>{
 
 // Service Worker
 if('serviceWorker' in navigator){
-  // SW desactivado: navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 }
 
 // Toast
