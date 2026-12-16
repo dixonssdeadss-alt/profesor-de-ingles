@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Portugués — Duolingo Style</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="icon" href="icon-512.png" sizes="512x512" type="image/png">
+<meta name="theme-color" content="#58CC02">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Portugués">
+<link rel="apple-touch-icon" href="icon-512.png">
+<style>
+  :root{
+    --duo-green:#58CC02;
+    --duo-green-dark:#3a8e00;
+    --duo-yellow:#FFE01A;
+    --duo-blue:#3B4CCA;
+    --duo-red:#FE5F55;
+    --duo-dark:#204E26;
+    --bg:#FFFFFF;
+    --card:#F9F9F9;
+    --text:#1A1A1A;
+    --muted:#666;
+    --border:#E0E0E0;
+    --shadow:0 4px 12px rgba(0,0,0,0.08);
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;
+  }
+  /* ---------- Header Duolingo ---------- */
+  header{
+    background:var(--duo-green);color:#fff;padding:12px 14px;
+    display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+  }
+  .header-left{display:flex;align-items:center;gap:10px}
+  .duo-owl{font-size:26px}
+  .app-title{font-weight:800;font-size:17px;letter-spacing:.5px}
+  .header-right{display:flex;align-items:center;gap:8px}
+  .stat{background:rgba(255,255,255,.2);border-radius:10px;padding:4px 10px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px}
+  .heart{color:#fff;font-size:18px}
+  .heart.empty{color:rgba(255,255,255,.35)}
+  .xp{color:var(--duo-yellow)}
+  .streak{color:#ffd166}
+  /* ---------- Nav ---------- */
+  .nav{
+    display:flex;background:#fff;border-bottom:1px solid var(--border);justify-content:center;gap:2px;position:sticky;top:56px;z-index:90;
+  }
+  .nav button{
+    flex:1;border:none;background:none;padding:10px 4px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent
+  }
+  .nav button.active{color:var(--duo-green);border-bottom-color:var(--duo-green)}
+  /* ---------- Container ---------- */
+  .container{max-width:430px;margin:0 auto;padding:14px 12px 80px}
+  /* ---------- Path / Camino ---------- */
+  .path-title{font-size:20px;font-weight:800;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+  .unit-card{
+    background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)
+  }
+  .unit-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .unit-name{font-weight:800;font-size:16px}
+  .unit-progress{font-size:12px;color:var(--muted);font-weight:700}
+  .skill-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none;margin-bottom:14px}
+  .skill-row::-webkit-scrollbar{display:none}
+  .skill-node{
+    flex:0 0 auto;width:88px;background:#fff;border:2px solid var(--border);border-radius:14px;padding:10px 8px 8px;text-align:center;cursor:pointer;position:relative;transition:all .2s
+  }
+  .skill-node:hover{border-color:var(--duo-green);transform:translateY(-2px)}
+  .skill-node.locked{opacity:.55;cursor:not-allowed;filter:grayscale(.6)}
+  .skill-node.active{border-color:var(--duo-green);background:#F0FFF0;box-shadow:0 0 0 4px rgba(88,204,2,.15)}
+  .skill-node.completed{border-color:var(--duo-green);background:#E8F5E9;color:var(--duo-green-dark)}
+  .skill-node .crown{font-size:14px;color:var(--duo-yellow);margin-bottom:4px;display:block}
+  .skill-node .dot{width:10px;height:10px;border-radius:50%;background:#e0e0e0;margin:6px auto 0;border:2px solid #fff}
+  .skill-node.completed .dot{background:var(--duo-green)}
+  .skill-node.active .dot{background:var(--duo-blue);animation:pulse 1.5s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+  .skill-title{font-size:12px;font-weight:700;line-height:1.3}
+  .skill-sub{font-size:10px;color:var(--muted);margin-top:3px}
+  .path-line{height:2px;background:#e0e0e0;margin:14px 0;position:relative}
+  .path-line::after{content:"";position:absolute;left:0;top:0;height:100%;background:var(--duo-green);width:0%;transition:width .4s}
+  /* ---------- Lesson View ---------- */
+  .lesson-view{display:none}
+  .lesson-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .back-btn{background:none;border:none;font-size:22px;color:var(--duo-green);cursor:pointer;padding:4px}
+  .lesson-title{font-size:18px;font-weight:800;max-width:240px}
+  .lesson-bar{height:8px;background:#f0f0f0;border-radius:4px;overflow:hidden;margin-bottom:16px}
+  .lesson-bar-fill{height:100%;background:var(--duo-green);width:0%;transition:width .3s}
+  /* ---------- Exercise ---------- */
+  .exercise-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:14px;min-height:320px;display:flex;flex-direction:column;justify-content:space-between}
+  .ex-question{font-size:20px;font-weight:800;text-align:center;margin-bottom:18px;color:var(--duo-dark)}
+  .ex-audio{margin-bottom:16px;text-align:center}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opt{
+    background:#fff;border:2px solid var(--border);border-radius:12px;padding:14px;text-align:center;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s;position:relative;overflow:hidden
+  }
+  .opt:hover{border-color:var(--duo-green);transform:translateY(-1px)}
+  .opt.selected{border-color:var(--duo-blue);background:#EEF5FF}
+  .opt.correct{border-color:var(--duo-green);background:#E8F5E9;color:var(--duo-green-dark)}
+  .opt.wrong{border-color:var(--duo-red);background:#FFF0F0;color:var(--duo-red)}
+  .opt.locked{opacity:.6;cursor:not-allowed}
+  .opt .letter{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.08);border-radius:6px;padding:2px 8px;font-size:12px}
+  .ex-input{width:100%;padding:14px;border:2px solid var(--border);border-radius:12px;font-size:16px;text-align:center;outline:none;transition:border .15s}
+  .ex-input:focus{border-color:var(--duo-green)}
+  .ex-input.correct{border-color:var(--duo-green);background:#E8F5E9}
+  .ex-input.wrong{border-color:var(--duo-red);background:#FFF0F0}
+  .hint{margin-top:8px;font-size:13px;color:var(--muted);text-align:center;display:none}
+  .feedback{margin-top:12px;font-weight:800;font-size:15px;text-align:center;display:none}
+  .feedback.ok{color:var(--duo-green)}
+  .feedback.bad{color:var(--duo-red)}
+  .explain{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;display:none}
+  /* ---------- Actions ---------- */
+  .actions{display:flex;gap:10px;margin-top:14px}
+  .btn{flex:1;border:none;padding:14px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;transition:transform .1s,opacity .2s}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:var(--duo-green);color:#fff}
+  .btn-outline{background:#fff;border:1px solid var(--border);color:var(--text)}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .btn-continue{background:var(--duo-blue);color:#fff;width:100%}
+  .btn-review{background:#fff;border:1px solid var(--border);color:var(--duo-dark);width:100%}
+  .lock-hint{text-align:center;color:var(--muted);font-size:13px;margin-top:8px;display:none}
+  /* ---------- Hearts ---------- */
+  .hearts-row{display:flex;justify-content:center;gap:6px;margin:14px 0}
+  .heart-big{font-size:26px}
+  .heart-big.empty{color:#e0e0e0}
+  /* ---------- Complete Modal ---------- */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .3s}
+  .modal-overlay.open{opacity:1;pointer-events:auto}
+  .modal{background:#fff;border-radius:24px;padding:32px 24px;max-width:340px;width:90%;text-align:center;transform:translateY(20px);transition:transform .3s;box-shadow:0 20px 40px rgba(0,0,0,.15)}
+  .modal-overlay.open .modal{transform:translateY(0)}
+  .modal .celebration{font-size:56px;margin-bottom:12px;display:block}
+  .modal h3{font-size:22px;font-weight:800;margin-bottom:8px}
+  .modal p{color:var(--muted);font-size:14px;margin-bottom:24px}
+  .modal .xp-gain{color:var(--duo-green);font-weight:800;font-size:16px;margin-bottom:20px;display:block}
+  .modal-actions{display:flex;gap:10px}
+  /* ---------- Install banner ---------- */
+  .install-banner{
+    background:#FFF3CD;border:1px solid #FFE01A;border-radius:12px;padding:12px 14px;margin:14px 0;display:flex;align-items:center;gap:10px;font-size:13px
+  }
+  .install-banner b{color:#8a6d00}
+  .btn-install{background:#FFE01A;border:none;padding:6px 14px;border-radius:8px;font-weight:800;cursor:pointer;color:#8a6d00}
+  /* ---------- Footer ---------- */
+  footer{text-align:center;padding:24px;color:var(--muted);font-size:12px}
+  .hidden{display:none!important}
+  @media(max-width:430px){.options{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <span class="duo-owl">🦉</span>
+    <div class="app-title">Portugués</div>
+  </div>
+  <div class="header-right">
+    <div class="stat"><span class="streak">🔥</span> <span id="streakVal">0</span></div>
+    <div class="stat xp">⚡ <span id="xpVal">0</span> XP</div>
+    <div id="hearts" class="stat"></div>
+  </div>
+</header>
+
+<div class="nav">
+  <button class="active" id="tabPath">Camino</button>
+  <button id="tabProfile">Perfil</button>
+</div>
+
+<div class="container">
+  <!-- Install banner -->
+  <div class="install-banner hidden" id="installBanner">
+    <span>📱 <b>Instalar "Portugués"</b> como aplicación</span>
+    <button class="btn-install" id="btnInstall">Instalar</button>
+  </div>
+
+  <!-- PATH VIEW -->
+  <section id="pathView">
+    <div class="path-title">Unidad 1: Novato <span id="unitProgress"></span></div>
+    <div class="path-line"><div class="path-fill" id="pathFill"></div></div>
+    <div class="skill-row" id="skillRow"></div>
+    <div class="path-line" style="margin-top:8px"><div class="path-fill" id="pathFill2"></div></div>
+    <div style="text-align:center;color:var(--muted);font-size:13px;margin-top:10px">Completa las lecciones en orden para avanzar</div>
+  </section>
+
+  <!-- LESSON VIEW -->
+  <section id="lessonView" class="lesson-view hidden">
+    <div class="lesson-header">
+      <button class="back-btn" id="btnBackPath">←</button>
+      <div class="lesson-title" id="lessonTitle">Lección</div>
+      <div class="stat" style="background:transparent;padding:0;color:#fff;font-size:13px" id="lessonProgress">0/3</div>
+    </div>
+    <div class="lesson-bar"><div class="lesson-bar-fill" id="lessonBarFill"></div></div>
+
+    <div class="hearts-row" id="lessonHearts"></div>
+
+    <div class="exercise-card" id="exCard">
+      <div class="ex-audio" id="exAudioBox" style="display:none">
+        <button class="btn btn-outline" id="btnAudio" style="padding:10px 16px;font-size:14px">🔊 Escuchar</button>
+      </div>
+      <div class="ex-question" id="exQuestion"></div>
+      <div class="options" id="exOptions"></div>
+      <input type="text" class="ex-input hidden" id="exInput" placeholder="Escribe tu respuesta...">
+      <div class="hint" id="exHint"></div>
+      <div class="feedback" id="exFeedback"></div>
+      <div class="explain" id="exExplain"></div>
+    </div>
+
+    <div class="lock-hint" id="lockHint">Responde correctamente para continuar</div>
+    <div class="actions">
+      <button class="btn btn-outline btn-review hidden" id="btnReview">Repasar</button>
+      <button class="btn btn-primary btn-continue hidden" id="btnNextEx">Siguiente</button>
+    </div>
+  </section>
+
+  <!-- PROFILE VIEW -->
+  <section id="profileView" class="lesson-view hidden">
+    <div class="path-title">Tu progreso</div>
+    <div class="unit-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div><div class="unit-name">Nivel actual</div><div style="font-size:32px;font-weight:800;color:var(--duo-green)" id="levelVal">1</div></div>
+        <div class="stat xp">⚡ <span id="profileXp">0</span> XP</div>
+      </div>
+      <div class="lesson-bar"><div class="lesson-bar-fill" id="levelBarFill"></div></div>
+      <div style="text-align:center;font-size:13px;color:var(--muted);margin-top:8px" id="levelText">Lecciones completadas: 0</div>
+    </div>
+    <div class="actions" style="margin-top:16px">
+      <button class="btn btn-primary btn-continue" id="btnBackPathProf">Volver al Camino</button>
+    </div>
+  </section>
+</div>
+
+<footer>
+  Portugués para hispanohablantes · Estilo Duolingo · Progreso guardado en tu dispositivo
+</footer>
+
+<!-- Completion modal -->
+<div class="modal-overlay" id="completeModal">
+  <div class="modal">
+    <span class="celebration" id="modalCelebration">🎉</span>
+    <h3 id="modalTitle">¡Lección completada!</h3>
+    <p id="modalText">Has avanzado en esta habilidad.</p>
+    <span class="xp-gain" id="modalXp">+10 XP</span>
+    <div class="modal-actions">
+      <button class="btn btn-primary btn-continue" id="modalContinue">Siguiente lección</button>
+      <button class="btn btn-outline" id="modalReview">Repasar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATOS DEL CURSO — Portugués (estilo Duolingo)
+   ============================================================ */
+// Unidades > Habilidades > Lecciones
+const UNITS = [
+  {
+    id: 'u1', title: 'Unidad 1: Novato', color: '#58CC02',
+    skills: [
+      {
+        id: 's1', title: 'Alfabeto', sub: 'Las letras', icon: '🔤',
+        lessons: [
+          { id: 'l1', title: 'El alfabeto', type: 'choice', q: '¿Cómo se dice "A" en portugués?', options: ['A','E','O','I'], answer: 0, audio: 'A', explain: 'La "A" en portugués se pronuncia similar al español, un poco más abierta.' },
+          { id: 'l2', title: 'Vocales E y O', type: 'choice', q: '¿Qué vocal suena más abierta al final de palabra?', options: ['E','O','A','U'], answer: 0, audio: 'E', explain: 'La E al final de palabra suele sonar como "i" en portugués de Brasil.' },
+          { id: 'l3', title: 'Consonantes ç y nh', type: 'choice', q: '¿Cómo suena "nh" en portugués?', options: ['Como la ñ','Como la n','Como la m','Como la l'], answer: 0, audio: 'nh', explain: 'Nh suena exactamente como la ñ española: senhor = señor.' }
+        ]
+      },
+      {
+        id: 's2', title: 'Frases', sub: 'Saludos', icon: '👋',
+        lessons: [
+          { id: 'l4', title: 'Olá y Bom dia', type: 'choice', q: '¿Cómo dices "buenos días" en portugués?', options: ['Bom dia','Boa tarde','Boa noite','Olá'], answer: 0, audio: 'Bom dia', explain: 'Bom dia = buenos días.' },
+          { id: 'l5', title: 'Presentarse', type: 'choice', q: '¿Qué significa "Eu me chamo Ana"?', options: ['Me llamo Ana','Ella se llama Ana','Vivo en Ana','Tengo Ana'], answer: 0, audio: 'Eu me chamo Ana', explain: 'Eu me chamo = me llamo.' },
+          { id: 'l6', title: 'Tudo bem?', type: 'choice', q: '¿Qué significa "Tudo bem?"', options: ['¿Todo bien?','¿Cómo te llamas?','¿Dónde vives?','¿Cuánto cuesta?'], answer: 0, audio: 'Tudo bem', explain: 'Tudo bem es la forma más común de preguntar cómo va alguien.' }
+        ]
+      },
+      {
+        id: 's3', title: 'Ser y Estar', sub: 'Verbos', icon: '🎭',
+        lessons: [
+          { id: 'l7', title: 'Verbo SER', type: 'choice', q: '¿Cómo dices "ella es profesora"?', options: ['Ela é professora','Ela está professora','Ela sou professora'], answer: 0, audio: 'Ela é professora', explain: 'Ser para características permanentes: ela é = ella es.' },
+          { id: 'l8', title: 'Verbo ESTAR', type: 'choice', q: '¿Cuál verbo usas para ubicación?', options: ['estar','ser','ter','ir'], answer: 0, audio: 'você está em casa', explain: 'Estar se usa para estados temporales y ubicación.' },
+          { id: 'l9', title: 'SER vs ESTAR', type: 'choice', q: '¿"Estoy feliz" usa ser o estar?', options: ['estar','ser'], answer: 0, audio: 'Eu estou feliz', explain: 'La felicidad es un estado temporal: estar.' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'u2', title: 'Unidad 2: Elemental', color: '#1565C0',
+    skills: [
+      {
+        id: 's4', title: 'Comida', sub: 'Alimentos', icon: '🍎',
+        lessons: [
+          { id: 'l10', title: 'Pão e Café', type: 'choice', q: '¿Qué significa "pão"?', options: ['Pan','Café','Leche','Agua'], answer: 0, audio: 'pão', explain: 'Pão = pan (sonido nasal ã).' },
+          { id: 'l11', title: 'Água e Fruta', type: 'choice', q: '¿Qué significa "água"?', options: ['Agua','Pan','Fruta','Leche'], answer: 0, audio: 'água', explain: 'Água = agua (sonido nasal).' },
+          { id: 'l12', title: 'Querer comida', type: 'translation', q: 'Traduce al portugués: "Quiero agua"', answer: 'Quero água', audio: 'Quero água', explain: 'Quero = quiero. Agua = água.' }
+        ]
+      },
+      {
+        id: 's5', title: 'Familia', sub: 'Parientes', icon: '👨‍👩‍👧',
+        lessons: [
+          { id: 'l13', title: 'Mãe e Pai', type: 'choice', q: '¿Qué significa "mãe"?', options: ['Madre','Padre','Hijo','Hermano'], answer: 0, audio: 'mãe', explain: 'Mãe = madre.' },
+          { id: 'l14', title: 'Filho e Filha', type: 'choice', q: '¿Qué significa "filho"?', options: ['Hijo','Hija','Hermano','Padre'], answer: 0, audio: 'filho', explain: 'Filho = hijo; filha = hija.' },
+          { id: 'l15', title: 'Mi familia', type: 'translation', q: 'Traduce: "Mi madre es brasileira"', answer: 'Minha mãe é brasileira', audio: 'Minha mãe é brasileira', explain: 'Minha = mi; mãe = madre; é = es.' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'u3', title: 'Unidad 3: Intermedio', color: '#7B1FA2',
+    skills: [
+      {
+        id: 's6', title: 'Viaje', sub: 'Lugares', icon: '✈️',
+        lessons: [
+          { id: 'l16', title: 'Onde está?', type: 'choice', q: '¿Qué significa "Onde"?', options: ['Dónde','Cuándo','Por qué','Quién'], answer: 0, audio: 'Onde', explain: 'Onde = dónde.' },
+          { id: 'l17', title: 'El baño', type: 'choice', q: '¿Cómo se dice "baño" en portugués?', options: ['Banheiro','Quarto','Cozinha','Sala'], answer: 0, audio: 'banheiro', explain: 'Banheiro = baño.' },
+          { id: 'l18', title: 'Cuánto cuesta', type: 'translation', q: 'Traduce: "¿Cuánto cuesta?"', answer: 'Quanto custa?', audio: 'Quanto custa?', explain: 'Quanto = cuánto; custa = cuesta.' }
+        ]
+      }
+    ]
+  }
+];
+
+/* Aplanar lecciones */
+const ALL_LESSONS = [];
+UNITS.forEach(u => { u.skills.forEach(s => { s.lessons.forEach(l => ALL_LESSONS.push({...l, skill: s.id, unit: u.id, skillTitle: s.title, skillSub: s.sub, skillIcon: s.icon}) }) });
+
+/* Estado */
+const STORAGE_KEY = 'duo_portugues_v1';
+let state = {
+  completed: [],      // ids de lecciones completadas
+  hearts: 5,          // vidas
+  xp: 0,
+  streak: 0,
+  currentLessonId: null,
+  lastDate: null
+};
+function load(){ try{ const r = localStorage.getItem(STORAGE_KEY); if(r){ const p = JSON.parse(r); state = {...state, ...p}; } }catch(e){} }
+function save(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
+
+function isDone(id){ return state.completed.includes(id); }
+function findLesson(id){ return ALL_LESSONS.find(l => l.id === id); }
+function lessonIndex(id){ return ALL_LESSONS.findIndex(l => l.id === id); }
+function isUnlocked(id){
+  const i = lessonIndex(id);
+  if(i === 0) return true;
+  return isDone(ALL_LESSONS[i-1].id);
+}
+function nextLesson(id){
+  const i = lessonIndex(id);
+  return i < ALL_LESSONS.length - 1 ? ALL_LESSONS[i+1].id : null;
+}
+function prevLesson(id){
+  const i = lessonIndex(id);
+  return i > 0 ? ALL_LESSONS[i-1].id : null;
+}
+function unitOfLesson(id){ const l = findLesson(id); return l ? UNITS.find(u => u.id === l.unit) : null; }
+function skillOfLesson(id){ const l = findLesson(id); return l ? null : null; }
+
+/* Racha y XP */
+function addXP(amount){
+  state.xp += amount;
+  const today = new Date().toDateString();
+  if(state.lastDate !== today){
+    state.streak = (state.lastDate === new Date(new Date().setDate(new Date().getDate()-1)).toDateString()) ? state.streak + 1 : 1;
+    state.lastDate = today;
+  }
+  save();
+}
+function levelFromXP(xp){ return Math.floor(xp / 50) + 1; }
+function xpForLevel(lvl){ return (lvl - 1) * 50; }
+function xpProgress(){ const lvl = levelFromXP(state.xp); const cur = state.xp - xpForLevel(lvl); const need = 50; return {lvl, cur, need, pct: Math.round((cur/need)*100)}; }
+
+/* Audio (Web Speech API pt-BR) */
+let synth = window.speechSynthesis;
+let speaking = false;
+function speak(text, lang='pt-BR'){
+  if(!text) return;
+  if(speaking){ synth.cancel(); speaking = false; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang; u.rate = 0.9;
+  u.onstart = () => speaking = true;
+  u.onend = () => speaking = false;
+  u.onerror = () => speaking = false;
+  synth.speak(u);
+}
+
+/* Render corazones */
+function renderHearts(containerId){
+  const c = document.getElementById(containerId);
+  if(!c) return;
+  c.innerHTML = '';
+  for(let i=0;i<5;i++){
+    const h = document.createElement('span');
+    h.className = 'heart-big' + (i < state.hearts ? '' : ' empty');
+    h.textContent = '❤️';
+    c.appendChild(h);
+  }
+  document.getElementById('streakVal').textContent = state.streak;
+  document.getElementById('xpVal').textContent = state.xp;
+  const prog = xpProgress();
+  document.getElementById('levelVal').textContent = prog.lvl;
+  document.getElementById('profileXp').textContent = state.xp;
+  document.getElementById('levelText').textContent = `Lecciones completadas: ${state.completed.length} / ${ALL_LESSONS.length}`;
+  document.getElementById('levelBarFill').style.width = prog.pct + '%';
+}
+
+/* Render camino */
+function renderPath(){
+  const row = document.getElementById('skillRow');
+  row.innerHTML = '';
+  let totalSkills = 0, doneSkills = 0;
+  UNITS.forEach((u, ui)=>{
+    const skillBox = document.createElement('div');
+    skillBox.className = 'unit-card';
+    skillBox.innerHTML = `
+      <div class="unit-header">
+        <div class="unit-name">${u.title}</div>
+        <div class="unit-progress" id="up-${u.id}">0%</div>
+      </div>
+      <div class="skill-row" id="row-${u.id}"></div>
+    `;
+    row.appendChild(skillBox);
+    const srow = document.getElementById('row-' + u.id);
+    u.skills.forEach((s, si)=>{
+      totalSkills++;
+      const skillDone = s.lessons.every(l => isDone(l.id));
+      if(skillDone) doneSkills++;
+      const node = document.createElement('div');
+      node.className = 'skill-node ' + (skillDone ? 'completed' : (isSkillUnlocked(s.id) ? 'active' : 'locked'));
+      node.onclick = () => { if(!node.classList.contains('locked')) startLesson(s.lessons[0].id); };
+      node.innerHTML = `
+        <span class="crown">${skillDone ? '👑' : '🔒'}</span>
+        <div class="dot"></div>
+        <div class="skill-title">${s.title}</div>
+        <div class="skill-sub">${s.sub}</div>
+      `;
+      srow.appendChild(node);
+      if(skillDone) node.querySelector('.crown').textContent = '👑';
+    });
+  });
+  const pct = totalSkills ? Math.round((doneSkills/totalSkills)*100) : 0;
+  document.getElementById('unitProgress').textContent = `Habilidades: ${doneSkills}/${totalSkills}`;
+  document.getElementById('pathFill').style.width = pct + '%';
+  document.getElementById('pathFill2').style.width = pct + '%';
+}
+function isSkillUnlocked(skillId){
+  const skill = UNITS.flatMap(u => u.skills).find(s => s.id === skillId);
+  if(!skill) return false;
+  const firstLessonId = skill.lessons[0].id;
+  return isUnlocked(firstLessonId);
+}
+
+/* Iniciar lección */
+let currentLesson = null;
+let currentAnswers = [];
+let currentQuestionIndex = 0;
+let lessonHearts = 0;
+
+function startLesson(id){
+  const lesson = findLesson(id);
+  if(!lesson) return;
+  if(!isUnlocked(id)){ showToast('Completa la lección anterior primero'); return; }
+  state.currentLessonId = id;
+  save();
+  currentLesson = lesson;
+  currentAnswers = [];
+  currentQuestionIndex = 0;
+  lessonHearts = state.hearts;
+
+  document.getElementById('pathView').classList.add('hidden');
+  document.getElementById('lessonView').classList.remove('hidden');
+  document.getElementById('profileView').classList.add('hidden');
+
+  document.getElementById('lessonTitle').textContent = lesson.title;
+  document.getElementById('lessonProgress').textContent = `0/${currentLesson.totalQuestions || 1}`;
+  renderHearts('lessonHearts');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = currentLesson;
+  const exCard = document.getElementById('exCard');
+  const exOptions = document.getElementById('exOptions');
+  const exInput = document.getElementById('exInput');
+  const exAudio = document.getElementById('exAudioBox');
+  const exQuestion = document.getElementById('exQuestion');
+  const exHint = document.getElementById('exHint');
+  const exFeedback = document.getElementById('exFeedback');
+  const exExplain = document.getElementById('exExplain');
+  const btnNext = document.getElementById('btnNextEx');
+  const btnReview = document.getElementById('btnReview');
+
+  exCard.style.display = 'flex';
+  exOptions.innerHTML = '';
+  exInput.classList.add('hidden');
+  exInput.value = '';
+  exInput.className = 'ex-input';
+  exAudio.style.display = 'none';
+  exFeedback.style.display = 'none';
+  exExplain.style.display = 'none';
+  exHint.style.display = 'none';
+  btnNext.classList.add('hidden');
+  btnReview.classList.add('hidden');
+
+  exQuestion.textContent = q.q;
+  document.getElementById('lessonProgress').textContent = (lessonQuestionsDone()+1) + '/' + totalLessonQuestions();
+
+  if(q.audio){
+    exAudio.style.display = 'block';
+    document.getElementById('btnAudio').onclick = () => speak(q.audio);
+  }
+
+  if(q.type === 'choice'){
+    q.options.forEach((opt, i)=>{
+      const d = document.createElement('div');
+      d.className = 'opt';
+      d.innerHTML = `<span class="letter">${String.fromCharCode(65+i)}.</span> ${opt}`;
+      d.onclick = () => selectChoice(i);
+      exOptions.appendChild(d);
+    });
+  } else if(q.type === 'translation'){
+    exInput.classList.remove('hidden');
+    exInput.focus();
+    exInput.oninput = () => { exInput.className = 'ex-input'; exFeedback.style.display = 'none'; exExplain.style.display = 'none'; btnNext.classList.add('hidden'); };
+  }
+}
+
+function lessonQuestionsDone(){ return currentAnswers.filter(a => a !== null).length; }
+function totalLessonQuestions(){ return 1; } // una pregunta por lección en esta versión
+
+function selectChoice(idx){
+  if(currentAnswers[currentQuestionIndex] !== null) return;
+  const correct = currentLesson.answer;
+  const opts = document.getElementById('exOptions').children;
+  Array.from(opts).forEach((o,i)=>{
+    o.classList.add('locked');
+    if(i === correct) o.classList.add('correct');
+    if(i === idx && i !== correct) o.classList.add('wrong');
+  });
+  const fb = document.getElementById('exFeedback');
+  const exp = document.getElementById('exExplain');
+  const isCorrect = idx === correct;
+  currentAnswers[currentQuestionIndex] = isCorrect ? 1 : 0;
+
+  if(!isCorrect){
+    lessonHearts--;
+    renderHearts('lessonHearts');
+    state.hearts = lessonHearts;
+    save();
+  }
+
+  fb.style.display = 'block';
+  exp.style.display = 'block';
+  exp.textContent = currentLesson.explain;
+  fb.textContent = isCorrect ? '✅ ¡Correcto!' : '❌ Incorrecto';
+  fb.className = 'feedback ' + (isCorrect ? 'ok' : 'bad');
+
+  if(isCorrect){
+    addXP(10);
+    completeLesson();
+  } else {
+    if(lessonHearts <= 0){
+      // sin vidas
+      document.getElementById('lockHint').textContent = 'Te quedaste sin corazones. Repasa o espera.';
+      document.getElementById('lockHint').style.display = 'block';
+      btnReview.classList.remove('hidden');
+    } else {
+      btnNext.classList.remove('hidden');
+      btnNext.textContent = 'Intentar de nuevo';
+      btnNext.onclick = () => {
+        currentAnswers[currentQuestionIndex] = null;
+        renderQuestion();
+      };
+    }
+  }
+  save();
+}
+
+function checkTranslation(){
+  if(currentAnswers[currentQuestionIndex] !== null) return;
+  const input = document.getElementById('exInput').value.trim().toLowerCase();
+  const correct = currentLesson.answer.toLowerCase();
+  const fb = document.getElementById('exFeedback');
+  const exp = document.getElementById('exExplain');
+  const inputEl = document.getElementById('exInput');
+
+  // Normalización simple
+  const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const isCorrect = norm(input) === norm(correct);
+
+  inputEl.className = 'ex-input ' + (isCorrect ? 'correct' : 'wrong');
+  currentAnswers[currentQuestionIndex] = isCorrect ? 1 : 0;
+
+  if(!isCorrect){
+    lessonHearts--;
+    renderHearts('lessonHearts');
+    state.hearts = lessonHearts;
+    save();
+  }
+
+  fb.style.display = 'block';
+  exp.style.display = 'block';
+  exp.textContent = `Respuesta correcta: "${currentLesson.answer}". ${currentLesson.explain}`;
+  fb.textContent = isCorrect ? '✅ ¡Correcto!' : '❌ Casi';
+  fb.className = 'feedback ' + (isCorrect ? 'ok' : 'bad');
+
+  if(isCorrect){
+    addXP(15);
+    completeLesson();
+  } else {
+    if(lessonHearts <= 0){
+      document.getElementById('lockHint').textContent = 'Te quedaste sin corazones. Repasa la lección.';
+      document.getElementById('lockHint').style.display = 'block';
+      document.getElementById('btnReview').classList.remove('hidden');
+    } else {
+      document.getElementById('btnNextEx').classList.remove('hidden');
+      document.getElementById('btnNextEx').textContent = 'Intentar de nuevo';
+      document.getElementById('btnNextEx').onclick = () => {
+        currentAnswers[currentQuestionIndex] = null;
+        renderQuestion();
+      };
+    }
+  }
+  save();
+}
+
+function completeLesson(){
+  const id = currentLesson.id;
+  if(!state.completed.includes(id)){
+    state.completed.push(id);
+    save();
+  }
+  const nx = nextLesson(id);
+  const btnNext = document.getElementById('btnNextEx');
+  const btnReview = document.getElementById('btnReview');
+  const lockHint = document.getElementById('lockHint');
+  btnNext.classList.remove('hidden');
+  btnReview.classList.add('hidden');
+  lockHint.style.display = 'none';
+  if(!nx){
+    // curso terminado
+    btnNext.textContent = '¡Curso completo!';
+    btnNext.onclick = () => {
+      openModal('¡Curso completado! 🎉', 'Has terminado todas las lecciones disponibles.', '+50 XP');
+      addXP(50);
+    };
+  } else {
+    btnNext.textContent = 'Siguiente lección';
+    btnNext.onclick = () => startLesson(nx);
+  }
+  // actualizar camino si volvemos
+  renderPath();
+  renderHearts('hearts');
+}
+
+function openModal(title, text, xpText){
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalText').textContent = text;
+  document.getElementById('modalXp').textContent = xpText || '';
+  document.getElementById('completeModal').classList.add('open');
+}
+function closeModal(){ document.getElementById('completeModal').classList.remove('open'); }
+
+/* Eventos */
+document.getElementById('btnBackPath').onclick = () => {
+  document.getElementById('lessonView').classList.add('hidden');
+  document.getElementById('pathView').classList.remove('hidden');
+  document.getElementById('profileView').classList.add('hidden');
+  renderPath();
+  renderHearts('hearts');
+};
+document.getElementById('btnBackPathProf').onclick = () => {
+  document.getElementById('profileView').classList.add('hidden');
+  document.getElementById('pathView').classList.remove('hidden');
+  renderPath();
+  renderHearts('hearts');
+};
+
+document.getElementById('tabPath').onclick = () => {
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tabPath').classList.add('active');
+  document.getElementById('pathView').classList.remove('hidden');
+  document.getElementById('lessonView').classList.add('hidden');
+  document.getElementById('profileView').classList.add('hidden');
+};
+document.getElementById('tabProfile').onclick = () => {
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tabProfile').classList.add('active');
+  document.getElementById('profileView').classList.remove('hidden');
+  document.getElementById('pathView').classList.add('hidden');
+  document.getElementById('lessonView').classList.add('hidden');
+  renderHearts('hearts');
+};
+
+document.getElementById('btnInputCheck') = null;
+// Enter en input de traducción
+document.getElementById('exInput').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') checkTranslation();
+});
+
+// Modal
+document.getElementById('modalContinue').onclick = () => {
+  closeModal();
+  const nx = nextLesson(state.currentLessonId);
+  if(nx) startLesson(nx);
+  else { document.getElementById('lessonView').classList.add('hidden'); document.getElementById('pathView').classList.remove('hidden'); renderPath(); }
+};
+document.getElementById('modalReview').onclick = () => {
+  closeModal();
+  const id = state.currentLessonId;
+  if(id) startLesson(id);
+};
+document.getElementById('completeModal').onclick = (e)=>{ if(e.target === document.getElementById('completeModal')) closeModal(); };
+
+// Install PWA
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').classList.remove('hidden');
+});
+document.getElementById('btnInstall').onclick = ()=>{
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(()=>{ deferredPrompt = null; document.getElementById('installBanner').classList.add('hidden'); showToast('¡App instalada!'); });
+};
+
+// Service Worker
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+}
+
+// Toast
+function showToast(msg){
+  const t = document.createElement('div');
+  t.style.position='fixed'; t.style.bottom='20px'; t.style.right='14px';
+  t.style.background=var(--duo-dark) || '#204E26'; t.style.color='#fff'; t.style.padding='12px 16px';
+  t.style.borderRadius='10px'; t.style.fontSize='13px'; t.style.fontWeight='700'; t.style.opacity='0';
+  t.style.transition='opacity .3s'; t.style.zIndex='300'; t.textContent = msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(()=>t.style.opacity='1');
+  setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 2000);
+}
+
+/* Inicializar */
+load();
+renderHearts('hearts');
+renderPath();
+</script>
+</body>
+</html>
